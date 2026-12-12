@@ -72,11 +72,15 @@ public partial class App
             services.AddTransient<PropertyDefinitionFactory>();
             services.AddTransient<TablePreparationService>();
             services.AddTransient<CSharpClassGenerator>();
+            services.AddSingleton<UpdateService>();
 
             // Windows
             services.AddTransient<ConnectionManagerWindowViewModel>();
             services.AddTransient<ConnectionManagerWindow>();
             services.AddSingleton<IConnectionDialogService, ConnectionWindowService>();
+            services.AddTransient<UpdateWindowViewModel>();
+            services.AddTransient<UpdateWindow>();
+            services.AddSingleton<IUpdateDialogService, UpdateWindowService>();
             services.AddTransient<MainWindowViewModel>();
             services.AddTransient<MainWindow>();
 

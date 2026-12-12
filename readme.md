@@ -40,7 +40,7 @@ The project is built as a WPF application and follows a layered architecture tha
 - Dapper
 - CommunityToolkit.Mvvm
 - AvalonEdit
-- MahApps.Metro
+- MediaLib theme (own WPF theme, fonts: Rajdhani & JetBrains Mono, SIL OFL 1.1)
 - Serilog
 
 ## Requirements

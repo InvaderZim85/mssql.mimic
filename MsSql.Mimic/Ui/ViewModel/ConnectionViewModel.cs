@@ -89,6 +89,14 @@ public sealed partial class ConnectionViewModel : ObservableObject
     public partial IdValueDto ApplicationIntent { get; set; } = IdValueDto.Empty();
 
     /// <summary>
+    /// Gets or sets a value indicating whether the connection settings represent a newly created connection.
+    /// </summary>
+    /// <remarks>
+    /// This value is used to distinguish a new, unsaved connection from settings loaded from an existing connection profile.
+    /// </remarks>
+    public bool IsNewConnection { get; set; }
+
+    /// <summary>
     /// Creates a connection data transfer object from the specified connection profile.
     /// </summary>
     /// <param name="profile">The connection profile containing the connection settings to copy.</param>
@@ -136,7 +144,8 @@ public sealed partial class ConnectionViewModel : ObservableObject
         return new ConnectionViewModel
         {
             Server = "<Enter server>",
-            Database = "<Enter database>"
+            Database = "<Enter database>",
+            IsNewConnection = true
         };
     }
 }

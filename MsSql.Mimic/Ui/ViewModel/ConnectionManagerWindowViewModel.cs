@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using MahApps.Metro.Controls.Dialogs;
+using MsSql.Mimic.Ui.Dialogs;
 
 using MsSql.Mimic.Application.Services;
 using MsSql.Mimic.Domain.Dtos;
@@ -26,9 +26,9 @@ public sealed partial class ConnectionManagerWindowViewModel(
     SqlConnectionFactory connectionFactory) : BaseViewModel
 {
     /// <summary>
-    /// Occurs when a connection profile is selected for connection.
+    /// Occurs when the connection manager view model requests that the selected connection be opened.
     /// </summary>
-    public event EventHandler<ConnectionProfile?>? ConnectionSelected;
+    public event EventHandler? ConnectRequested;
 
     /// <summary>
     /// Occurs when the connection manager view model requests that the window be closed.
@@ -101,6 +101,11 @@ public sealed partial class ConnectionManagerWindowViewModel(
     public partial bool ButtonConnectEnabled { get; set; } = false;
 
     /// <summary>
+    /// Gets a value indicating whether an existing connection is selected or a new connection is being edited.
+    /// </summary>
+    public bool ConnectionSelected => _originalConnection is not null || EditedConnection.IsNewConnection;
+    
+    /// <summary>
     /// Handles changes to the selected connection.
     /// </summary>
     /// <remarks>
@@ -115,6 +120,20 @@ public sealed partial class ConnectionManagerWindowViewModel(
         _originalConnection = value;
         EditedConnection = ConnectionViewModel.FromProfile(value);
         ButtonConnectEnabled = value.LastUsed != default; // Check if the last use data has it's default
+        OnPropertyChanged(nameof(ConnectionSelected));
+    }
+
+    // ReSharper disable once UnusedParameterInPartialMethod
+    /// <summary>
+    /// Handles changes to the edited connection.
+    /// </summary>
+    /// <remarks>
+    /// Notifies that the connection selection state may have changed when the edited connection view model is replaced.
+    /// </remarks>
+    /// <param name="value">The updated edited connection view model.</param>
+    partial void OnEditedConnectionChanged(ConnectionViewModel value)
+    {
+        OnPropertyChanged(nameof(ConnectionSelected));
     }
 
     /// <summary>
@@ -352,8 +371,7 @@ public sealed partial class ConnectionManagerWindowViewModel(
     [RelayCommand]
     private void Connect()
     {
-        var connection = EditedConnection.ToProfile();
-        ConnectionSelected?.Invoke(this, connection);
+        ConnectRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

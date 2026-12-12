@@ -1,0 +1,32 @@
+<!--
+    MediaLib theme for WPF
+    ======================
+    The design of "MediaLib · Central Media Control" (https://de-boddels.de/MediaLib/) for WPF.
+
+    Usage (App.xaml):
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/MediaLib.xaml" />
+
+    Building blocks
+      - theme:MediaLibWindow   window with own header, status area, header commands and dialog host
+      - theme:HudPanel         panel with chamfered corners, accent bar and section header
+      - theme:Flyout           panel, which slides in from the right side
+      - theme:SpacedTextBlock  text with letter spacing (WPF has no letter-spacing)
+      - theme:CutBorder        border with chamfered corners
+      - theme:Icon             24 x 24 line icon
+      - theme:Assist           attached properties: Accent, Tracking, Uppercase, Watermark, Prefix, ClearButton
+      - Dialogs.DialogCoordinator  in-window message / question / progress dialogs
+
+    Accent colors (like the sectors of MediaLib)
+      Brush.Accent (orange) · Brush.Amber · Brush.Blue · Brush.Ok (green) · Brush.Violet
+      Set theme:Assist.Accent on any element; it is inherited by all children.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/Colors.xaml" />
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/Typography.xaml" />
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/Controls.Basic.xaml" />
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/Controls.Inputs.xaml" />
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/Controls.DataGrid.xaml" />
+        <ResourceDictionary Source="/MsSql.Mimic;component/Ui/Theme/Controls.Window.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

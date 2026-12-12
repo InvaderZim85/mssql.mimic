@@ -1,6 +1,5 @@
-﻿using MahApps.Metro.Controls;
-
-using MsSql.Mimic.Domain.Models;
+﻿using MsSql.Mimic.Domain.Models;
+using MsSql.Mimic.Ui.Theme;
 using MsSql.Mimic.Ui.ViewModel;
 
 namespace MsSql.Mimic.Ui.View;
@@ -12,7 +11,7 @@ namespace MsSql.Mimic.Ui.View;
 /// This window is backed by a connection manager view model, initializes connection state when loaded,
 /// and translates view model selection or close notifications into dialog results for the calling service.
 /// </remarks>
-public partial class ConnectionManagerWindow : MetroWindow
+public partial class ConnectionManagerWindow : MediaLibWindow
 {
     /// <summary>
     /// Gets the connection profile selected in the connection manager window.
@@ -45,17 +44,17 @@ public partial class ConnectionManagerWindow : MetroWindow
 
         Loaded += async (_, _) => await viewModel.InitViewModelAsync();
 
-        viewModel.ConnectionSelected += (_, connection) =>
-        {
-            SelectedConnection = connection;
-            ConnectRequested = true;
-            DialogResult = true;
-        };
-
         viewModel.CloseRequested += (_, _) =>
         {
             ConnectRequested = false;
             DialogResult = false;
+        };
+
+        viewModel.ConnectRequested += (_, _) =>
+        {
+            SelectedConnection = viewModel.SelectedConnection;
+            ConnectRequested = true;
+            DialogResult = true;
         };
     }
 }

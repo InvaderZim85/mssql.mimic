@@ -1,4 +1,6 @@
-﻿using System.Diagnostics;
+﻿using Serilog;
+
+using System.Diagnostics;
 
 namespace MsSql.Mimic.Common;
 
@@ -16,10 +18,18 @@ internal static class Helpers
         if (string.IsNullOrWhiteSpace(url))
             return;
 
-        Process.Start(new ProcessStartInfo
+        try
         {
-            FileName = url,
-            UseShellExecute = true
-        });
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = url,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Can't open URL '{url}'.", url);
+        }
+        
     }
 }
