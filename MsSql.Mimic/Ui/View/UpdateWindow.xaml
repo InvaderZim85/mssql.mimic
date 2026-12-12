@@ -68,7 +68,10 @@
         </Style>
 
         <!--  Headline code + title per step  -->
-        <Style x:Key="Step.Code" TargetType="{x:Type theme:SpacedTextBlock}" BasedOn="{StaticResource Text.Code}">
+        <Style
+            x:Key="Step.Code"
+            BasedOn="{StaticResource Text.Code}"
+            TargetType="{x:Type theme:SpacedTextBlock}">
             <Setter Property="Text" Value="// New version detected" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:UpdateStep.Downloading}">
@@ -277,9 +280,9 @@
                         </TextBlock>
                         <ProgressBar
                             Height="12"
-                            IsIndeterminate="{Binding IsProgressIndeterminate}"
+                            IsIndeterminate="{Binding IsProgressIndeterminate, Mode=OneWay}"
                             Maximum="100"
-                            Value="{Binding Progress}" />
+                            Value="{Binding Progress, Mode=OneWay}" />
                         <Grid Margin="0,10,0,0">
                             <TextBlock
                                 FontSize="11.5"

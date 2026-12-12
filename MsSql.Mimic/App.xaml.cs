@@ -35,6 +35,8 @@ public partial class App
         {
             // Init the log
             InitLog(LogEventLevel.Information);
+            
+            RegisterExceptionHandling();
 
             // Create and show the splash screen
             var splashScreen = new SplashScreen("Assets/SplashScreen.png");
@@ -132,5 +134,29 @@ public partial class App
                 rollingInterval: RollingInterval.Day,
                 outputTemplate: template) // Add the file sink
             .CreateLogger();
+    }
+
+    /// <summary>
+    /// Registers application-wide exception handlers for dispatcher, application domain, and unobserved task exceptions.
+    /// </summary>
+    private void RegisterExceptionHandling()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log.Fatal(args.Exception, "Unhandled dispatcher exception.");
+            args.Handled = true;
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+                Log.Fatal(ex, "Unhandled application domain exception.");
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            Log.Fatal(args.Exception, "Unobserved task exception.");
+            args.SetObserved();
+        };
     }
 }
