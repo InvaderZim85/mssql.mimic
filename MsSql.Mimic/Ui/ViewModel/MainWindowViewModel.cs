@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using ICSharpCode.AvalonEdit.Document;
 
-using MahApps.Metro.Controls.Dialogs;
+using MsSql.Mimic.Ui.Dialogs;
 
 using Microsoft.Win32;
 
@@ -14,9 +14,14 @@ using MsSql.Mimic.Domain.Models;
 using MsSql.Mimic.Ui.Enums;
 using MsSql.Mimic.Ui.Services;
 
+using Serilog;
+
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Reflection;
+
+using ZimLabs.TableCreator.Extensions;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace MsSql.Mimic.Ui.ViewModel;
 
@@ -38,6 +43,8 @@ namespace MsSql.Mimic.Ui.ViewModel;
 /// <param name="aliasService">Manages aliases used during metadata preparation or code generation.</param>
 /// <param name="generationStatisticsService">The services for collecting and managing statistics related to code generation.</param>
 /// <param name="nuGetPackageReader">The service for collecting NuGet package data like the name and version of each used package.</param>
+/// <param name="updateService">Provides the update check (GitHub releases).</param>
+/// <param name="updateDialogService">Shows the update window.</param>
 public sealed partial class MainWindowViewModel(
     ConnectionProfileService connectionProfileService,
     IConnectionDialogService connectionDialogService,
@@ -46,7 +53,9 @@ public sealed partial class MainWindowViewModel(
     CSharpClassGenerator classGenerator,
     AliasService aliasService,
     GenerationStatisticsService generationStatisticsService,
-    NuGetPackageReader nuGetPackageReader) : BaseViewModel
+    NuGetPackageReader nuGetPackageReader,
+    UpdateService updateService,
+    IUpdateDialogService updateDialogService) : BaseViewModel
 {
     /// <summary>
     /// Provides cancellation support for asynchronous operations in the main window view model.
@@ -158,7 +167,7 @@ public sealed partial class MainWindowViewModel(
     /// </summary>
     [ObservableProperty]
     public partial TextDocument GeneratedCodeDocument { get; private set; } = new();
-
+    
     // ReSharper disable once PropertyCanBeMadeInitOnly.Local
     // ReSharper disable once UnusedMember.Local
     /// <summary>
@@ -191,19 +200,24 @@ public sealed partial class MainWindowViewModel(
     public string GitHubUrl => "https://github.com/InvaderZim85/mssql.mimic";
 
     /// <summary>
+    /// Gets the URL of the project license information.
+    /// </summary>
+    public string LicenceUrl => "https://github.com/InvaderZim85/mssql.mimic/blob/main/LICENSE";
+
+    /// <summary>
     /// Gets the collection of NuGet package information available to the main window view model.
     /// </summary>
     [ObservableProperty]
     public partial ObservableCollection<NuGetPackageInfo> NuGetPackages { get; private set; } = [];
 
+    // ReSharper disable once UnusedParameterInPartialMethod
     /// <summary>
     /// Handles changes to the selected table and starts loading its details when a table is selected.
     /// </summary>
     /// <param name="value">The newly selected table entry, or null when the selection is cleared.</param>
     partial void OnSelectedTableChanged(TableEntry? value)
     {
-        if (value is not null)
-            _ = LoadSelectedTableAsync();
+        _ = LoadSelectedTableAsync();
     }
 
     /// <summary>
@@ -217,6 +231,17 @@ public sealed partial class MainWindowViewModel(
             : _tables.Where(table => table.Name.Contains(value, StringComparison.OrdinalIgnoreCase));
 
         Tables = tables.ToObservableCollection();
+    }
+
+    // ReSharper disable once UnusedParameterInPartialMethod
+    /// <summary>
+    /// Handles changes to the generated code document and refreshes the availability of code-related commands.
+    /// </summary>
+    /// <param name="value">The updated generated code document.</param>
+    partial void OnGeneratedCodeDocumentChanged(TextDocument value)
+    {
+        CopyCodeCommand.NotifyCanExecuteChanged();
+        SaveCodeCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -260,6 +285,68 @@ public sealed partial class MainWindowViewModel(
         }
     }
 
+    /// <summary>
+    /// Checks for a new version after the start. Errors (e.g. no internet connection) are only logged.
+    /// </summary>
+    /// <returns>The awaitable task.</returns>
+    public async Task CheckForUpdatesOnStartupAsync()
+    {
+        try
+        {
+            var release = await updateService.CheckForUpdateAsync(ignoreSkippedVersion: false, _cts.Token);
+            if (release is null)
+                return;
+            
+            ShowInfoText($"Update available: v{release.Version}");
+            await updateDialogService.ShowUpdateAsync(release);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The update check failed.");
+        }
+    }
+    
+    /// <summary>
+    /// Checks for a new version (started by the user). A skipped version is offered again.
+    /// </summary>
+    /// <returns>The awaitable task.</returns>
+    [RelayCommand]
+    private async Task CheckForUpdatesAsync()
+    {
+        ReleaseInfo? release;
+
+        var controller = await ShowProgressAsync("Update", "Checking for a new version...");
+        try
+        {
+            release = await updateService.CheckForUpdateAsync(ignoreSkippedVersion: true, _cts.Token);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The update check failed.");
+            await controller.CloseAsync();
+            await ShowMessageAsync("Update",
+                "The update server (GitHub) couldn't be reached. Please check your internet connection and try again later.");
+            return;
+        }
+
+        await controller.CloseAsync();
+
+        if (release is null)
+        {
+            await ShowMessageAsync("Up to date", $"You are using the latest version ({VersionNumber}).");
+            return;
+        }
+
+        try
+        {
+            await updateDialogService.ShowUpdateAsync(release);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(ex, ErrorMessageType.General);
+        }
+    }
+    
     /// <summary>
     /// Loads available connection profiles, updates the connection collection, and selects the specified, current, or first available connection.
     /// </summary>
@@ -390,6 +477,11 @@ public sealed partial class MainWindowViewModel(
     /// </return>
     private async Task LoadSelectedTableAsync()
     {
+        // Reset everything
+        Columns.Clear();
+        ClassName = string.Empty;
+        UseEfCoreAttributes = true;
+        
         if (SelectedConnection is null || SelectedTable is null)
             return;
 
@@ -508,9 +600,17 @@ public sealed partial class MainWindowViewModel(
     }
 
     /// <summary>
+    /// Determines whether generated code is available for commands that require it.
+    /// </summary>
+    /// <returns>
+    /// true when the generated code document contains text; otherwise, false.
+    /// </returns>
+    private bool CanUseGeneratedCode() => GeneratedCodeDocument.TextLength > 0;
+    
+    /// <summary>
     /// Copies the generated C# code to the clipboard when code is available.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanUseGeneratedCode))]
     private void CopyCode()
     {
         var generatedCode = GeneratedCodeDocument.Text;
@@ -518,6 +618,8 @@ public sealed partial class MainWindowViewModel(
             return;
 
         CopyToClipboard(generatedCode);
+        
+        ShowInfoText("Code copied to the clipboard.", InfoTextType.Success);
     }
 
     /// <summary>
@@ -526,7 +628,7 @@ public sealed partial class MainWindowViewModel(
     /// <return>
     /// A task that represents the asynchronous save operation.
     /// </return>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanUseGeneratedCode))]
     private async Task SaveCodeAsync()
     {
         var generatedCode = GeneratedCodeDocument.Text;
@@ -548,7 +650,7 @@ public sealed partial class MainWindowViewModel(
             
             await File.WriteAllTextAsync(dialog.FileName, generatedCode);
 
-            await ShowMessageAsync("Save", "File successfully saved.");
+            ShowInfoText($"File saved. Path: {dialog.FileName}", InfoTextType.Success);
         }
         catch (Exception ex)
         {
@@ -665,9 +767,15 @@ public sealed partial class MainWindowViewModel(
     /// Opens the project repository page on GitHub in the default browser.
     /// </summary>
     [RelayCommand]
-    private void OpenOnGithub()
+    private void OpenLink(string url)
     {
-        Helpers.OpenUrl(GitHubUrl);
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            ShowInfoText("ERR: URL missing or invalid.", InfoTextType.Failure);
+            return;
+        }
+        
+        Helpers.OpenUrl(url);
     }
 
     /// <summary>
@@ -691,6 +799,47 @@ public sealed partial class MainWindowViewModel(
         {
             _clickCount = 0;
             await ShowMessageAsync("Info", messageService.GetInfoMessage());
+        }
+    }
+
+    /// <summary>
+    /// Defines the table creation options used when exporting column data to a CSV file.
+    /// </summary>
+    private readonly TableCreatorOptions _csvExportOptions = TableCreatorOptions
+        .ForCsv()
+        .AlwaysQuoteText()
+        .WithHeader()
+        .WithRowNumbers()
+        .Build();
+
+    /// <summary>
+    /// Exports the selected table's columns to a CSV file chosen by the user.
+    /// </summary>
+    /// <return>A task that represents the asynchronous export operation.</return>
+    [RelayCommand]
+    private async Task ExportColumnsAsync()
+    {
+        if (SelectedTable is null)
+            return;
+
+        var dialog = new SaveFileDialog
+        {
+            Filter = "CSV file (*.csv)|*.csv",
+            FileName = $"{ClassName}.csv"
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            await Columns.SaveTableAsync(dialog.FileName, _csvExportOptions, _cts.Token);
+            
+            ShowInfoText($"Columns of table '{SelectedTable.Name}' exported. Path: {dialog.FileName}", InfoTextType.Success);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(ex, ErrorMessageType.Save);
         }
     }
 }

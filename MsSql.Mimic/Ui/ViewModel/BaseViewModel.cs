@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-using MahApps.Metro.Controls.Dialogs;
+using MsSql.Mimic.Ui.Dialogs;
 
 using Serilog;
 
@@ -19,17 +19,17 @@ public abstract partial class BaseViewModel : ObservableObject
     /// <summary>
     /// The brush used to display default information text.
     /// </summary>
-    private readonly SolidColorBrush _infoTextColorDefault = new(Color.FromRgb(208, 208, 208));
+    private readonly SolidColorBrush _infoTextColorDefault = new(Color.FromRgb(0xE4, 0xEB, 0xF3));
 
     /// <summary>
     /// The brush used to display success information text.
     /// </summary>
-    private readonly SolidColorBrush _infoTextColorSuccess = new(Colors.Green);
+    private readonly SolidColorBrush _infoTextColorSuccess = new(Color.FromRgb(0x3D, 0xDC, 0x97));
 
     /// <summary>
     /// The brush used to display failure information text.
     /// </summary>
-    private readonly SolidColorBrush _infoTextColorFailure = new(Colors.Red);
+    private readonly SolidColorBrush _infoTextColorFailure = new(Color.FromRgb(0xFF, 0x5A, 0x2C));
     
     /// <summary>
     /// The different error types
@@ -77,7 +77,7 @@ public abstract partial class BaseViewModel : ObservableObject
     }
 
     /// <summary>
-    /// The instance of the mah apps dialog coordinator
+    /// The instance of the dialog coordinator (in-window dialogs of the MediaLib theme)
     /// </summary>
     private readonly IDialogCoordinator _dialogCoordinator;
 
@@ -96,7 +96,7 @@ public abstract partial class BaseViewModel : ObservableObject
     /// Gets the brush used to display informational text.
     /// </summary>
     [ObservableProperty]
-    public partial SolidColorBrush InfoTextColor { get; private set; } = new(Color.FromRgb(208, 208, 208));
+    public partial SolidColorBrush InfoTextColor { get; private set; } = new(Color.FromRgb(0xE4, 0xEB, 0xF3));
  
     /// <summary>
     /// Creates a new instance of the <see cref="BaseViewModel"/>
@@ -136,7 +136,7 @@ public abstract partial class BaseViewModel : ObservableObject
         string cancelButtonText = "Cancel")
     {
         var result = await _dialogCoordinator.ShowMessageAsync(this, title, message,
-            MessageDialogStyle.AffirmativeAndNegative, new MetroDialogSettings
+            MessageDialogStyle.AffirmativeAndNegative, new DialogSettings
             {
                 AffirmativeButtonText = okButtonText,
                 NegativeButtonText = cancelButtonText
@@ -178,7 +178,6 @@ public abstract partial class BaseViewModel : ObservableObject
     protected async Task<ProgressDialogController> ShowProgressAsync(string title, string message, CancellationTokenSource? ctSource = default)
     {
         var controller = await _dialogCoordinator.ShowProgressAsync(this, title, message, ctSource != null);
-        controller.SetIndeterminate();
  
         if (ctSource != null)
         {
@@ -204,7 +203,7 @@ public abstract partial class BaseViewModel : ObservableObject
     /// <param name="infoTextType">The type of informational text to display.</param>
     protected void ShowInfoText(string text, InfoTextType infoTextType = InfoTextType.Default)
     {
-        InfoText = text;
+        InfoText = $"// {text}";
 
         InfoTextColor = infoTextType switch
         {

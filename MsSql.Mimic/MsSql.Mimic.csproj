@@ -3,14 +3,15 @@
     <AssemblyName>MsSql.Mimic</AssemblyName>
     <RootNamespace>MsSql.Mimic</RootNamespace>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>26.11.21.909</Version>
-    <AssemblyVersion>26.11.21.909</AssemblyVersion>
-    <FileVersion>26.11.21.909</FileVersion>
-    <InformationalVersion>26.11.21.909</InformationalVersion>
+    <Version>26.12.12.1313</Version>
+    <AssemblyVersion>26.12.12.1313</AssemblyVersion>
+    <FileVersion>26.12.12.1313</FileVersion>
+    <InformationalVersion>26.12.12.1313</InformationalVersion>
+    <LangVersion>15</LangVersion>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
@@ -19,12 +20,11 @@
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Dapper" Version="2.1.100" />
-    <PackageReference Include="MahApps.Metro" Version="2.4.11" />
-    <PackageReference Include="MahApps.Metro.IconPacks.BootstrapIcons" Version="6.2.1" />
-    <PackageReference Include="MahApps.Metro.IconPacks.Material" Version="6.2.1" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
-    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageReference Include="ZimLabs.TableCreator" Version="4.0.0" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Assets\VsCodeDark.xshd">
@@ -37,8 +37,11 @@
   <ItemGroup>
     <None Remove="Assets\SplashScreen.png" />
     <Resource Include="Assets\SplashScreen.png" />
-    <None Remove="Assets\Orbitron.ttf" />
-    <Resource Include="Assets\Orbitron.ttf" />
+    <None Remove="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <None Update="Assets\Fonts\OFL-*.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Remove="Assets\AppIcon.ico" />
     <Resource Include="Assets\AppIcon.ico" />
     <None Remove="Assets\TaskbarIcon.ico" />

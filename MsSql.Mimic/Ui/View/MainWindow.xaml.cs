@@ -1,8 +1,7 @@
 ﻿using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 
-using MahApps.Metro.Controls;
-
+using MsSql.Mimic.Ui.Theme;
 using MsSql.Mimic.Ui.ViewModel;
 
 using System.IO;
@@ -19,7 +18,7 @@ namespace MsSql.Mimic.Ui.View;
 /// performs window-specific editor setup after loading, and starts asynchronous view-model
 /// initialization after the window content has been rendered.
 /// </remarks>
-public partial class MainWindow : MetroWindow
+public partial class MainWindow : MediaLibWindow
 {
     /// <summary>
     /// Represents the main application window that initializes the user interface, binds the main view model, and starts window-specific setup when loaded.
@@ -31,25 +30,47 @@ public partial class MainWindow : MetroWindow
         DataContext = viewModel;
 
         Loaded += (_, _) => InitTextEditor();
-        ContentRendered += async (_, _) => await viewModel.InitViewModelAsync();
+        ContentRendered += async (_, _) =>
+        {
+            await viewModel.InitViewModelAsync();
+            await viewModel.CheckForUpdatesOnStartupAsync();
+        };
+
+        // Only one flyout at a time
+        ToggleButtonStats.Checked += (_, _) => ToggleButtonInfo.IsChecked = false;
+        ToggleButtonInfo.Checked += (_, _) => ToggleButtonStats.IsChecked = false;
     }
 
     /// <summary>
-    /// Initializes the text editor's visual styling, including background, foreground, line number, link text, and caret colors.
+    /// Initializes the text editor's visual styling (MediaLib theme), including background, foreground, line number, link text, selection and caret colors.
     /// </summary>
     private void InitTextEditor()
     {
-        TextEditor.Background = GetColor(30, 30, 30);
-        TextEditor.Foreground = GetColor(212, 212, 212);
-        TextEditor.LineNumbersForeground = GetColor(133, 133, 133);
-        TextEditor.TextArea.TextView.LinkTextForegroundBrush = GetColor(86, 156, 214);
-        TextEditor.TextArea.Caret.CaretBrush = Brushes.White;
+        TextEditor.Background = Brushes.Transparent;
+        TextEditor.Foreground = GetThemeBrush("Brush.Text", GetColor(0xE4, 0xEB, 0xF3));
+        TextEditor.LineNumbersForeground = GetThemeBrush("Brush.Dim", GetColor(0x4D, 0x5D, 0x70));
+        TextEditor.TextArea.TextView.LinkTextForegroundBrush = GetThemeBrush("Brush.Blue", GetColor(0x47, 0xB5, 0xFF));
+        TextEditor.TextArea.Caret.CaretBrush = GetThemeBrush("Brush.Accent", GetColor(0xFF, 0x5A, 0x2C));
+        TextEditor.TextArea.SelectionBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0x5A, 0x2C));
+        TextEditor.TextArea.SelectionBorder = null;
+        TextEditor.TextArea.SelectionForeground = null;
         
         // Load the scheme
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", "VsCodeDark.xshd"));
         using var reader = new XmlTextReader(stream);
 
         TextEditor.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+    }
+
+    /// <summary>
+    /// Gets a brush of the theme.
+    /// </summary>
+    /// <param name="key">The resource key.</param>
+    /// <param name="fallback">The fallback, if the resource doesn't exist.</param>
+    /// <returns>The brush.</returns>
+    private Brush GetThemeBrush(string key, Brush fallback)
+    {
+        return TryFindResource(key) as Brush ?? fallback;
     }
 
     /// <summary>

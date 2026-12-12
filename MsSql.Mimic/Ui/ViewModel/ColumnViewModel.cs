@@ -2,6 +2,8 @@
 
 using MsSql.Mimic.Domain.Models;
 
+using ZimLabs.TableCreator.Attributes;
+
 namespace MsSql.Mimic.Ui.ViewModel;
 
 /// <summary>
@@ -16,36 +18,42 @@ public sealed partial class ColumnViewModel : ObservableObject
     /// Gets or sets a value indicating whether the column is included.
     /// </summary>
     [ObservableProperty]
+    [IgnoreProperty]
     public partial bool IsIncluded { get; set; } = true;
 
     /// <summary>
     /// Gets or sets the name of the database column.
     /// </summary>
     [ObservableProperty]
+    [Appearance("Column")]
     public partial string ColumnName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the name of the generated property for the column.
     /// </summary>
     [ObservableProperty]
+    [Appearance("Property")]
     public partial string PropertyName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the C# type name used for the generated property.
     /// </summary>
     [ObservableProperty]
+    [Appearance("C# Type")]
     public partial string CSharpTypeName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a value indicating whether the column allows null values.
     /// </summary>
     [ObservableProperty]
+    [Appearance("Nullable")]
     public partial bool IsNullable { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the column is part of the primary key.
     /// </summary>
     [ObservableProperty]
+    [Appearance("PK")]
     public partial bool IsPrimaryKey { get; set; }
 
     /// <summary>
@@ -70,6 +78,7 @@ public sealed partial class ColumnViewModel : ObservableObject
     /// Gets or sets a value indicating whether the column is a row version column.
     /// </summary>
     [ObservableProperty]
+    [Appearance("Rowversion")]
     public partial bool IsRowVersion { get; set; }
 
     /// <summary>

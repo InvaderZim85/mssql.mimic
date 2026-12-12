@@ -21,8 +21,8 @@ public sealed record AccessorOption(
     /// </remarks>
     public static IReadOnlyList<AccessorOption> All { get; } =
     [
-        new(AccessorKind.GetSet, "'Get' / 'Set'"),
-        new(AccessorKind.GetInit, "'Get' / 'Init'")
+        new(AccessorKind.GetInit, "'Get' / 'Init'"),
+        new(AccessorKind.GetSet, "'Get' / 'Set'")
     ];
     
     /// <inheritdoc/>

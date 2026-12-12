@@ -1,0 +1,103 @@
+<!--
+    MediaLib theme - color tokens
+    Taken 1:1 from the CSS custom properties of MediaLib (:root { ... }).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Base  -->
+    <Color x:Key="Color.Background">#FF04070C</Color>          <!--  - -bg  -->
+    <Color x:Key="Color.Panel">#D1091019</Color>               <!--  - -panel rgba(9,16,25,.82)  -->
+    <Color x:Key="Color.PanelSolid">#F5070D15</Color>          <!--  flyouts / dialogs  -->
+    <Color x:Key="Color.Line">#265896D6</Color>                <!--  - -line rgba(88,150,214,.15)  -->
+    <Color x:Key="Color.LineStrong">#525896D6</Color>          <!--  - -line-strong rgba(88,150,214,.32)  -->
+    <Color x:Key="Color.RowLine">#145896D6</Color>             <!--  table rows rgba(88,150,214,.08)  -->
+    <Color x:Key="Color.Hover">#0D5896D6</Color>               <!--  nav hover rgba(88,150,214,.05)  -->
+    <Color x:Key="Color.Text">#FFE4EBF3</Color>                <!--  - -text  -->
+    <Color x:Key="Color.Muted">#FF8193A8</Color>               <!--  - -muted  -->
+    <Color x:Key="Color.Dim">#FF4D5D70</Color>                 <!--  - -dim  -->
+
+    <!--  Accent and sector colors  -->
+    <Color x:Key="Color.Accent">#FFFF5A2C</Color>              <!--  - -accent (Filme)  -->
+    <Color x:Key="Color.AccentSoft">#21FF5A2C</Color>          <!--  - -accent-soft  -->
+    <Color x:Key="Color.Ok">#FF3DDC97</Color>                  <!--  - -ok (Musik)  -->
+    <Color x:Key="Color.Amber">#FFFFB020</Color>               <!--  Comics  -->
+    <Color x:Key="Color.Blue">#FF47B5FF</Color>                <!--  Bücher  -->
+    <Color x:Key="Color.Violet">#FFC9A8FF</Color>              <!--  Genres  -->
+
+    <!--  Surfaces  -->
+    <Color x:Key="Color.Input">#66000000</Color>               <!--  inputs rgba(0,0,0,.4)  -->
+    <Color x:Key="Color.Popup">#FF0A121C</Color>               <!--  select option  -->
+    <Color x:Key="Color.HeaderRow">#4D000000</Color>           <!--  table head rgba(0,0,0,.3)  -->
+    <Color x:Key="Color.Overlay">#CC020408</Color>             <!--  modal overlay rgba(2,4,8,.8)  -->
+
+    <SolidColorBrush x:Key="Brush.Background" Color="{StaticResource Color.Background}" />
+    <SolidColorBrush x:Key="Brush.Panel" Color="{StaticResource Color.Panel}" />
+    <SolidColorBrush x:Key="Brush.PanelSolid" Color="{StaticResource Color.PanelSolid}" />
+    <SolidColorBrush x:Key="Brush.Line" Color="{StaticResource Color.Line}" />
+    <SolidColorBrush x:Key="Brush.LineStrong" Color="{StaticResource Color.LineStrong}" />
+    <SolidColorBrush x:Key="Brush.RowLine" Color="{StaticResource Color.RowLine}" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="{StaticResource Color.Hover}" />
+    <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Text}" />
+    <SolidColorBrush x:Key="Brush.Muted" Color="{StaticResource Color.Muted}" />
+    <SolidColorBrush x:Key="Brush.Dim" Color="{StaticResource Color.Dim}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="{StaticResource Color.AccentSoft}" />
+    <SolidColorBrush x:Key="Brush.Ok" Color="{StaticResource Color.Ok}" />
+    <SolidColorBrush x:Key="Brush.Amber" Color="{StaticResource Color.Amber}" />
+    <SolidColorBrush x:Key="Brush.Blue" Color="{StaticResource Color.Blue}" />
+    <SolidColorBrush x:Key="Brush.Violet" Color="{StaticResource Color.Violet}" />
+    <SolidColorBrush x:Key="Brush.Input" Color="{StaticResource Color.Input}" />
+    <SolidColorBrush x:Key="Brush.Popup" Color="{StaticResource Color.Popup}" />
+    <SolidColorBrush x:Key="Brush.HeaderRow" Color="{StaticResource Color.HeaderRow}" />
+    <SolidColorBrush x:Key="Brush.Overlay" Color="{StaticResource Color.Overlay}" />
+
+    <!--  Header background: linear-gradient(180deg, rgba(4,7,12,.95), rgba(4,7,12,.7))  -->
+    <LinearGradientBrush x:Key="Brush.HeaderGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#F204070C" />
+        <GradientStop Offset="1" Color="#B304070C" />
+    </LinearGradientBrush>
+
+    <!--  Background glow top left: radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255,90,44,.07), transparent 70%)  -->
+    <RadialGradientBrush x:Key="Brush.GlowAccent" Center="0.15,0.1" GradientOrigin="0.15,0.1" RadiusX="0.6" RadiusY="0.5">
+        <GradientStop Offset="0" Color="#12FF5A2C" />
+        <GradientStop Offset="0.7" Color="#00FF5A2C" />
+    </RadialGradientBrush>
+
+    <!--  Background glow bottom right: radial-gradient(ellipse 50% 60% at 90% 90%, rgba(71,181,255,.06), transparent 70%)  -->
+    <RadialGradientBrush x:Key="Brush.GlowBlue" Center="0.9,0.9" GradientOrigin="0.9,0.9" RadiusX="0.5" RadiusY="0.6">
+        <GradientStop Offset="0" Color="#0F47B5FF" />
+        <GradientStop Offset="0.7" Color="#0047B5FF" />
+    </RadialGradientBrush>
+
+    <!--  Honeycomb grid (the SVG background of MediaLib)  -->
+    <DrawingBrush x:Key="Brush.HexPattern" Stretch="None" TileMode="Tile" Viewbox="0,0,56,100" ViewboxUnits="Absolute" Viewport="0,0,56,100" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Geometry="M28,66 L0,50 L0,16 L28,0 L56,16 L56,50 L28,66 L28,100">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#125896D6" Thickness="1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!--  Scanlines: repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px)  -->
+    <DrawingBrush x:Key="Brush.Scanlines" Stretch="None" TileMode="Tile" Viewbox="0,0,3,3" ViewboxUnits="Absolute" Viewport="0,0,3,3" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H3 V3 H0 Z" />
+                <GeometryDrawing Brush="#04FFFFFF" Geometry="M0,0 H3 V1 H0 Z" />
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!--  Segmented bar (the striped meters of MediaLib): repeating-linear-gradient(90deg, c 0 6px, transparent 6px 8px)  -->
+    <DrawingBrush x:Key="Brush.Segments" Stretch="None" TileMode="Tile" Viewbox="0,0,8,4" ViewboxUnits="Absolute" Viewport="0,0,8,4" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H8 V4 H0 Z" />
+                <GeometryDrawing Brush="#FFFF5A2C" Geometry="M0,0 H6 V4 H0 Z" />
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+</ResourceDictionary>
