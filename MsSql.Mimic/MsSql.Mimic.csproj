@@ -7,10 +7,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>26.12.12.1313</Version>
-    <AssemblyVersion>26.12.12.1313</AssemblyVersion>
-    <FileVersion>26.12.12.1313</FileVersion>
-    <InformationalVersion>26.12.12.1313</InformationalVersion>
+    <Version>26.12.12.1339</Version>
+    <AssemblyVersion>26.12.12.1339</AssemblyVersion>
+    <FileVersion>26.12.12.1339</FileVersion>
+    <InformationalVersion>26.12.12.1339</InformationalVersion>
     <LangVersion>15</LangVersion>
   </PropertyGroup>
   <PropertyGroup>
@@ -33,6 +33,7 @@
     <None Update="mssql-csharp-type-mappings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Remove="publish\**" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="Assets\SplashScreen.png" />
@@ -53,5 +54,12 @@
       <XamlRuntime>Wpf</XamlRuntime>
       <SubType>Designer</SubType>
     </Page>
+    <Page Remove="publish\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="publish\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Remove="publish\**" />
   </ItemGroup>
 </Project>
