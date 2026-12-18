@@ -209,7 +209,7 @@
                 <!--  Panels  -->
                 <Grid Grid.Row="1" IsEnabled="{Binding Connected}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300" MinWidth="240" />
+                        <ColumnDefinition Width="350" MinWidth="300" />
                         <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="1.6*" MinWidth="560" />
                         <ColumnDefinition Width="16" />
@@ -250,6 +250,8 @@
                             </DataGrid>
                         </DockPanel>
                     </theme:HudPanel>
+
+                    <GridSplitter Grid.Column="1" Style="{StaticResource Splitter.Vertical}" />
 
                     <!--  ========== Columns ==========  -->
                     <theme:HudPanel
@@ -377,6 +379,8 @@
                             </DataGrid>
                         </DockPanel>
                     </theme:HudPanel>
+
+                    <GridSplitter Grid.Column="3" Style="{StaticResource Splitter.Vertical}" />
 
                     <!--  ========== Code ==========  -->
                     <theme:HudPanel
