@@ -56,6 +56,7 @@ public class AliasService(AliasDbContext context)
             .Include(entity => entity.Columns)
             .SingleOrDefaultAsync(entity => entity.Server == profile.Server &&
                                             entity.Database == profile.Database &&
+                                            entity.Schema == table.Schema &&
                                             entity.TableName == table.Name, ct);
 
         if (entity is null)

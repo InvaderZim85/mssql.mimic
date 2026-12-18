@@ -63,7 +63,9 @@ public sealed class AliasDbContext(DbContextOptions<AliasDbContext> options) : D
 
             entity.HasIndex(index => new
             {
+                index.Server,
                 index.Database,
+                index.Schema,
                 index.TableName
             }).IsUnique();
 

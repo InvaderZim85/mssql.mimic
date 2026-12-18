@@ -1,3 +1,4 @@
+using MsSql.Mimic.Application.Serialization;
 using MsSql.Mimic.Domain.Models;
 
 using Serilog;
@@ -40,11 +41,6 @@ public sealed class UpdateService
     /// The shared http client.
     /// </summary>
     private readonly HttpClient _client = CreateClient();
-
-    /// <summary>
-    /// The JSON options for the settings file.
-    /// </summary>
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     /// <summary>
     /// The path of the settings file (contains the skipped version).
@@ -121,7 +117,7 @@ public sealed class UpdateService
     public async Task SkipVersionAsync(Version version, CancellationToken ct = default)
     {
         var settings = new UpdateSettings { SkippedVersion = version.ToString() };
-        await File.WriteAllTextAsync(_settingsPath, JsonSerializer.Serialize(settings, JsonOptions), ct);
+        await File.WriteAllTextAsync(_settingsPath, JsonSerializer.Serialize(settings, JsonOptions.Indented), ct);
     }
 
     /// <summary>

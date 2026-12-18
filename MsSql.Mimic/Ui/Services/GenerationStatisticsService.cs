@@ -1,4 +1,5 @@
-﻿using MsSql.Mimic.Domain.Models;
+﻿using MsSql.Mimic.Application.Serialization;
+using MsSql.Mimic.Domain.Models;
 using MsSql.Mimic.Domain.Services;
 
 using System.IO;
@@ -14,14 +15,6 @@ namespace MsSql.Mimic.Ui.Services;
 /// </remarks>
 public sealed class GenerationStatisticsService
 {
-    /// <summary>
-    /// Defines the JSON serializer settings used when reading and writing generation statistics.
-    /// </summary>
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true
-    };
-
     /// <summary>
     /// Defines the path to the JSON file used to persist generation statistics.
     /// </summary>
@@ -61,7 +54,7 @@ public sealed class GenerationStatisticsService
 
             Statistics = await JsonSerializer.DeserializeAsync<GenerationStatistics>(
                 utf8Json: stream,
-                options: JsonOptions,
+                options: JsonOptions.Indented,
                 cancellationToken: ct) ?? new GenerationStatistics();
             
             // Reset the session statistics
@@ -133,7 +126,7 @@ public sealed class GenerationStatisticsService
                 await JsonSerializer.SerializeAsync(
                     utf8Json: stream,
                     value: snapshot,
-                    options: JsonOptions,
+                    options: JsonOptions.Indented,
                     cancellationToken: ct);
 
                 await stream.FlushAsync(ct);
