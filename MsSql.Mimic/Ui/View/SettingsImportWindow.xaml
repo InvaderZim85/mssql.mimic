@@ -1,0 +1,501 @@
+<theme:MediaLibWindow
+    x:Class="MsSql.Mimic.Ui.View.SettingsImportWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:enums="clr-namespace:MsSql.Mimic.Ui.Enums"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:theme="clr-namespace:MsSql.Mimic.Ui.Theme"
+    xmlns:viewModel="clr-namespace:MsSql.Mimic.Ui.ViewModel"
+    Title="Import settings"
+    Width="720"
+    Height="720"
+    d:DataContext="{d:DesignInstance Type=viewModel:SettingsImportWindowViewModel}"
+    theme:Assist.Accent="{StaticResource Brush.Amber}"
+    AllowDrop="True"
+    AppName="IMPORT"
+    AppSubtitle="MsSql.Mimic · settings restore"
+    HeaderHeight="72"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <theme:MediaLibWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!--  Visibility per step  -->
+        <Style x:Key="Step.SelectFile" TargetType="{x:Type FrameworkElement}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.SelectFile}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Step.Ready" TargetType="{x:Type FrameworkElement}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Ready}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Step.Completed" TargetType="{x:Type FrameworkElement}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Completed}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!--  Everything before the import (file selection + preview)  -->
+        <Style x:Key="Step.BeforeImport" TargetType="{x:Type FrameworkElement}">
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Completed}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  Headline code + title + panel per step  -->
+        <Style
+            x:Key="Step.Code"
+            BasedOn="{StaticResource Text.Code}"
+            TargetType="{x:Type theme:SpacedTextBlock}">
+            <Setter Property="Text" Value="// Awaiting source file" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Ready}">
+                    <Setter Property="Text" Value="// Source verified · ready" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Completed}">
+                    <Setter Property="Text" Value="// Settings restored" />
+                    <Setter Property="Foreground" Value="{StaticResource Brush.Ok}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style
+            x:Key="Step.Title"
+            BasedOn="{StaticResource Text.H1}"
+            TargetType="{x:Type theme:SpacedTextBlock}">
+            <Setter Property="Text" Value="Settings import" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Completed}">
+                    <Setter Property="Text" Value="Import complete" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style
+            x:Key="Step.Panel"
+            BasedOn="{StaticResource {x:Type theme:HudPanel}}"
+            TargetType="{x:Type theme:HudPanel}">
+            <Setter Property="Title" Value="Import" />
+            <Setter Property="Note" Value="Step 1/2" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Ready}">
+                    <Setter Property="Note" Value="Step 2/2" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Step}" Value="{x:Static enums:SettingsTransferStep.Completed}">
+                    <Setter Property="Title" Value="Import complete" />
+                    <Setter Property="Note" Value="Done" />
+                    <Setter Property="theme:Assist.Accent" Value="{StaticResource Brush.Ok}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  Warning, only visible in the replace mode  -->
+        <Style x:Key="ReplaceWarning" TargetType="{x:Type FrameworkElement}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsReplaceMode}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  Import button: accent color in the replace mode  -->
+        <Style
+            x:Key="Button.Import"
+            BasedOn="{StaticResource Button.Primary}"
+            TargetType="{x:Type Button}">
+            <Setter Property="Content" Value="Import" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsReplaceMode}" Value="True">
+                    <Setter Property="Content" Value="Replace and import" />
+                    <Setter Property="theme:Assist.Accent" Value="{StaticResource Brush.Accent}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  Count value of the facts row  -->
+        <Style x:Key="Text.Count" TargetType="{x:Type TextBlock}">
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="FontFamily" Value="{StaticResource Font.Head}" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+
+        <!--  Option card: title + description  -->
+        <Style x:Key="Option.Title" TargetType="{x:Type theme:SpacedTextBlock}">
+            <Setter Property="FontFamily" Value="{StaticResource Font.Head}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Tracking" Value="0.1" />
+            <Setter Property="Uppercase" Value="True" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+
+        <!--  Result table cell  -->
+        <Style x:Key="Result.Value" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+        <Style
+            x:Key="Result.Header"
+            BasedOn="{StaticResource Text.Term}"
+            TargetType="{x:Type theme:SpacedTextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style x:Key="Result.Line" TargetType="{x:Type Border}">
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Grid.ColumnSpan" Value="4" />
+        </Style>
+    </theme:MediaLibWindow.Resources>
+
+    <theme:MediaLibWindow.HeaderContent>
+        <StackPanel Orientation="Horizontal">
+            <StackPanel Margin="0,0,32,0">
+                <theme:SpacedTextBlock Style="{StaticResource Text.Eyebrow}" Text="Local connections" />
+                <TextBlock Style="{StaticResource Text.StatusValue}" Text="{Binding LocalSummary.Connections, StringFormat='{}{0:000} STORED'}" />
+            </StackPanel>
+            <StackPanel>
+                <theme:SpacedTextBlock Style="{StaticResource Text.Eyebrow}" Text="Local table aliases" />
+                <TextBlock Style="{StaticResource Text.StatusValue}" Text="{Binding LocalSummary.TableAliases, StringFormat='{}{0:000} STORED'}" />
+            </StackPanel>
+        </StackPanel>
+    </theme:MediaLibWindow.HeaderContent>
+
+    <Grid Margin="24,20,24,24">
+        <theme:HudPanel Style="{StaticResource Step.Panel}">
+            <DockPanel>
+
+                <!--  ========== Buttons ==========  -->
+                <Grid Margin="0,18,0,0" DockPanel.Dock="Bottom">
+                    <!--  Select file / ready  -->
+                    <StackPanel
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Style="{StaticResource Step.BeforeImport}">
+                        <Button
+                            Command="{Binding CloseCommand}"
+                            Content="Cancel"
+                            IsCancel="True" />
+                        <Button
+                            MinWidth="130"
+                            Margin="8,0,0,0"
+                            Command="{Binding ImportCommand}"
+                            IsDefault="True"
+                            Style="{StaticResource Button.Import}" />
+                    </StackPanel>
+
+                    <!--  Completed  -->
+                    <Grid Style="{StaticResource Step.Completed}">
+                        <Button
+                            MinWidth="110"
+                            HorizontalAlignment="Right"
+                            theme:Assist.Accent="{StaticResource Brush.Ok}"
+                            Command="{Binding CloseCommand}"
+                            Content="Close"
+                            IsCancel="True"
+                            IsDefault="True"
+                            Style="{StaticResource Button.Primary}" />
+                    </Grid>
+                </Grid>
+
+                <!--  ========== Headline ==========  -->
+                <StackPanel DockPanel.Dock="Top">
+                    <theme:SpacedTextBlock Margin="0,0,0,8" Style="{StaticResource Step.Code}" />
+                    <theme:SpacedTextBlock Style="{StaticResource Step.Title}" />
+                </StackPanel>
+
+                <!--  ========== Source file ==========  -->
+                <StackPanel
+                    Margin="0,20,0,0"
+                    DockPanel.Dock="Top"
+                    Style="{StaticResource Step.BeforeImport}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Margin="0,0,12,0" Content="File" />
+                        <TextBox
+                            Grid.Column="1"
+                            theme:Assist.Watermark="Select or drop a settings file ..."
+                            IsReadOnly="True"
+                            Text="{Binding FilePath, Mode=OneWay}"
+                            ToolTip="{Binding FilePath, Mode=OneWay}" />
+                        <Button
+                            Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Command="{Binding BrowseCommand}"
+                            Content="Browse..." />
+                    </Grid>
+                    <StackPanel
+                        Margin="0,8,0,0"
+                        Orientation="Horizontal"
+                        Style="{StaticResource Step.Ready}">
+                        <theme:SpacedTextBlock
+                            Margin="0,0,24,0"
+                            Style="{StaticResource Text.Eyebrow}"
+                            Text="{Binding ExportedAt, StringFormat='Exported · {0}'}" />
+                        <theme:SpacedTextBlock Style="{StaticResource Text.Eyebrow}" Text="{Binding SchemaVersion, StringFormat='Schema · {0}'}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!--  ========== Content per step ==========  -->
+                <Grid Margin="0,20,0,0">
+
+                    <!--  Select file: drop zone  -->
+                    <Grid Style="{StaticResource Step.SelectFile}">
+                        <Rectangle
+                            Stroke="{StaticResource Brush.LineStrong}"
+                            StrokeDashArray="4 3"
+                            StrokeThickness="1" />
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <theme:SpacedTextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource Font.Head}"
+                                FontSize="20"
+                                FontWeight="Bold"
+                                Foreground="{StaticResource Brush.Muted}"
+                                Text="Drop settings file here"
+                                Tracking="0.14"
+                                Uppercase="True" />
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Center"
+                                Style="{StaticResource Text.Muted}"
+                                Text="or use “Browse...” to select a file created by “Export settings”." />
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  Ready: preview + mode  -->
+                    <StackPanel Style="{StaticResource Step.Ready}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <theme:SpacedTextBlock Style="{StaticResource Text.Term}" Text="Connections" />
+                                <TextBlock Style="{StaticResource Text.Count}" Text="{Binding FileSummary.Connections, StringFormat=N0}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <theme:SpacedTextBlock Style="{StaticResource Text.Term}" Text="Table aliases" />
+                                <TextBlock Style="{StaticResource Text.Count}" Text="{Binding FileSummary.TableAliases, StringFormat=N0}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <theme:SpacedTextBlock Style="{StaticResource Text.Term}" Text="Column aliases" />
+                                <TextBlock Style="{StaticResource Text.Count}" Text="{Binding FileSummary.ColumnAliases, StringFormat=N0}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <theme:HudHeader
+                            Margin="0,22,0,12"
+                            Note="Existing data"
+                            Text="Import mode" />
+
+                        <UniformGrid Columns="2">
+                            <RadioButton
+                                Margin="0,0,6,0"
+                                GroupName="ImportMode"
+                                IsChecked="{Binding IsMergeMode}"
+                                Style="{StaticResource RadioButton.Option}">
+                                <StackPanel>
+                                    <theme:SpacedTextBlock Style="{StaticResource Option.Title}" Text="Merge" />
+                                    <TextBlock
+                                        Margin="0,6,0,0"
+                                        FontSize="11.5"
+                                        Style="{StaticResource Text.Muted}"
+                                        Text="Keeps the stored settings. Matching connections and tables are updated, new ones are added." />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton
+                                Margin="6,0,0,0"
+                                theme:Assist.Accent="{StaticResource Brush.Accent}"
+                                GroupName="ImportMode"
+                                IsChecked="{Binding IsReplaceMode}"
+                                Style="{StaticResource RadioButton.Option}">
+                                <StackPanel>
+                                    <theme:SpacedTextBlock Style="{StaticResource Option.Title}" Text="Replace" />
+                                    <TextBlock
+                                        Margin="0,6,0,0"
+                                        FontSize="11.5"
+                                        Style="{StaticResource Text.Muted}"
+                                        Text="Deletes all stored settings first. Afterwards only the content of the file exists." />
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+
+                        <!--  Replace warning  -->
+                        <Grid Margin="0,14,0,0" Style="{StaticResource ReplaceWarning}">
+                            <Rectangle
+                                Stroke="{StaticResource Brush.Accent}"
+                                StrokeDashArray="4 3"
+                                StrokeThickness="1" />
+                            <TextBlock Margin="16,12" Style="{StaticResource Text.Muted}">
+                                <Run Foreground="{StaticResource Brush.Accent}" Text="Will be deleted:" />
+                                <Run Text="{Binding LocalSummary.Connections, Mode=OneWay}" />
+                                <Run Text="connections," />
+                                <Run Text="{Binding LocalSummary.TableAliases, Mode=OneWay}" />
+                                <Run Text="table aliases and" />
+                                <Run Text="{Binding LocalSummary.ColumnAliases, Mode=OneWay}" />
+                                <Run Text="column aliases. Stored passwords are lost as well." />
+                            </TextBlock>
+                        </Grid>
+
+                        <!--  Password hint  -->
+                        <TextBlock
+                            Margin="0,14,0,0"
+                            FontSize="11.5"
+                            Style="{StaticResource Text.Muted}"
+                            Text="{Binding FileSummary.ConnectionsWithSqlLogin, StringFormat='{}{0} connection(s) use SQL authentication. The file contains no passwords, enter them when connecting for the first time.'}"
+                            Visibility="{Binding HasSqlLogins, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+
+                    <!--  Completed: result  -->
+                    <StackPanel Style="{StaticResource Step.Completed}">
+                        <theme:HudHeader
+                            Margin="0,0,0,12"
+                            Note="{Binding ImportMode}"
+                            Text="Result" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="100" />
+                                <ColumnDefinition Width="100" />
+                                <ColumnDefinition Width="100" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="30" />
+                                <RowDefinition Height="36" />
+                                <RowDefinition Height="36" />
+                                <RowDefinition Height="36" />
+                            </Grid.RowDefinitions>
+
+                            <!--  Header  -->
+                            <Border Grid.Row="0" Style="{StaticResource Result.Line}" />
+                            <theme:SpacedTextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Style="{StaticResource Result.Header}"
+                                Text="Created" />
+                            <theme:SpacedTextBlock
+                                Grid.Row="0"
+                                Grid.Column="2"
+                                Style="{StaticResource Result.Header}"
+                                Text="Updated" />
+                            <theme:SpacedTextBlock
+                                Grid.Row="0"
+                                Grid.Column="3"
+                                Style="{StaticResource Result.Header}"
+                                Text="Removed" />
+
+                            <!--  Connections  -->
+                            <Border Grid.Row="1" Style="{StaticResource Result.Line}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                VerticalAlignment="Center"
+                                Text="Connections" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Foreground="{StaticResource Brush.Ok}"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.CreatedConnections, StringFormat=N0}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="2"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.UpdatedConnections, StringFormat=N0}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="3"
+                                Foreground="{StaticResource Brush.Dim}"
+                                Style="{StaticResource Result.Value}"
+                                Text="/" />
+
+                            <!--  Table aliases  -->
+                            <Border Grid.Row="2" Style="{StaticResource Result.Line}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                VerticalAlignment="Center"
+                                Text="Table aliases" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Foreground="{StaticResource Brush.Ok}"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.CreatedTableAliases, StringFormat=N0}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="2"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.UpdatedTableAliases, StringFormat=N0}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="3"
+                                Foreground="{StaticResource Brush.Dim}"
+                                Style="{StaticResource Result.Value}"
+                                Text="/" />
+
+                            <!--  Column aliases  -->
+                            <Border Grid.Row="3" Style="{StaticResource Result.Line}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                VerticalAlignment="Center"
+                                Text="Column aliases" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Foreground="{StaticResource Brush.Ok}"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.CreatedColumnAliases, StringFormat=N0}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="2"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.UpdatedColumnAliases, StringFormat=N0}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="3"
+                                Foreground="{StaticResource Brush.Accent}"
+                                Style="{StaticResource Result.Value}"
+                                Text="{Binding Result.RemovedColumnAliases, StringFormat=N0}" />
+                        </Grid>
+
+                        <TextBlock
+                            Margin="0,18,0,0"
+                            Style="{StaticResource Text.Muted}"
+                            Text="The connection list and the aliases of the main window are reloaded when this window is closed." />
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            Style="{StaticResource Text.Muted}"
+                            Text="{Binding FileSummary.ConnectionsWithSqlLogin, StringFormat='{}{0} imported connection(s) use SQL authentication, enter the password when connecting for the first time.'}"
+                            Visibility="{Binding HasSqlLogins, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </theme:HudPanel>
+    </Grid>
+</theme:MediaLibWindow>

@@ -241,8 +241,8 @@ try {
 
         Write-Step "Start build..."
 
-        $projectDirectory = Split-Path $ProjectFile -Parent
-        $publishDirectory = Join-Path $projectDirectory "publish\$Configuration"
+        $currentDir = (Get-Location).Path
+        $publishDirectory = Join-Path $currentDir "publish\$Configuration"
 
         # Remove the old build, otherwise outdated files would end up in the installer
         if (Test-Path $publishDirectory) {

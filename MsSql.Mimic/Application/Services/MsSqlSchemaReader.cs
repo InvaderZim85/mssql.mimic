@@ -67,7 +67,8 @@ public sealed class MsSqlSchemaReader(SqlConnectionFactory connectionFactory)
                 CAST(CASE WHEN pk.COLUMN_NAME IS NOT NULL THEN 1 ELSE 0 END AS bit) AS IsPrimaryKey,
                 c.CHARACTER_MAXIMUM_LENGTH AS MaxLength,
                 c.NUMERIC_PRECISION AS Precision,
-                c.NUMERIC_SCALE AS Scale
+                c.NUMERIC_SCALE AS Scale,
+                c.DATETIME_PRECISION AS DateTimePrecision
             FROM 
                 INFORMATION_SCHEMA.COLUMNS AS c
 

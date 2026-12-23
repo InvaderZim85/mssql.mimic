@@ -1,5 +1,5 @@
-<!--
-    MediaLib theme - text box, password box, combo box, check box
+﻿<!--
+    MediaLib theme - text box, password box, combo box, check box, radio button (option card)
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -500,6 +500,92 @@
         TargetType="{x:Type CheckBox}">
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="Focusable" Value="False" />
+    </Style>
+
+    <!--  =====================================================================
+          Radio button as selectable option card (e.g. import mode).
+          The content is usually a StackPanel with title + description.
+          Change the color with theme:Assist.Accent
+          =====================================================================  -->
+    <Style x:Key="RadioButton.Option" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Input}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid x:Name="Root">
+                        <Border
+                            x:Name="Box"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" />
+                        <Border
+                            x:Name="Fill"
+                            Background="{TemplateBinding theme:Assist.Accent}"
+                            Opacity="0" />
+                        <!--  Accent marker on the left edge  -->
+                        <Rectangle
+                            x:Name="Marker"
+                            Width="2"
+                            HorizontalAlignment="Left"
+                            Fill="{TemplateBinding theme:Assist.Accent}"
+                            Visibility="Collapsed" />
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid
+                                Width="16"
+                                Height="16"
+                                Margin="0,1,0,0"
+                                VerticalAlignment="Top">
+                                <Ellipse
+                                    x:Name="Ring"
+                                    Stroke="{StaticResource Brush.LineStrong}"
+                                    StrokeThickness="1" />
+                                <Ellipse
+                                    x:Name="Dot"
+                                    Width="8"
+                                    Height="8"
+                                    Fill="{TemplateBinding theme:Assist.Accent}"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter
+                                Grid.Column="1"
+                                Margin="12,0,0,0"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                RecognizesAccessKey="True" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brush.LineStrong}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{Binding (theme:Assist.Accent), RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{Binding (theme:Assist.Accent), RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="Fill" Property="Opacity" Value="0.08" />
+                            <Setter TargetName="Marker" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Ring" Property="Stroke" Value="{Binding (theme:Assist.Accent), RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
 </ResourceDictionary>

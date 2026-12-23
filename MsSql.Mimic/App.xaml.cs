@@ -75,6 +75,7 @@ public partial class App
             services.AddTransient<TablePreparationService>();
             services.AddTransient<CSharpClassGenerator>();
             services.AddSingleton<UpdateService>();
+            services.AddTransient<SettingsImportExportService>();
 
             // Windows
             services.AddTransient<ConnectionManagerWindowViewModel>();
@@ -83,6 +84,11 @@ public partial class App
             services.AddTransient<UpdateWindowViewModel>();
             services.AddTransient<UpdateWindow>();
             services.AddSingleton<IUpdateDialogService, UpdateWindowService>();
+            services.AddTransient<SettingsExportWindowViewModel>();
+            services.AddTransient<SettingsExportWindow>();
+            services.AddTransient<SettingsImportWindowViewModel>();
+            services.AddTransient<SettingsImportWindow>();
+            services.AddSingleton<ISettingsTransferDialogService, SettingsTransferWindowService>();
             services.AddTransient<MainWindowViewModel>();
             services.AddTransient<MainWindow>();
 

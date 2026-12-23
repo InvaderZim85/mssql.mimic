@@ -36,11 +36,13 @@ public sealed class PropertyDefinitionFactory(CSharpNameService nameService, Sql
                         ColumnName = column.Name,
                         PropertyName = propertyName,
                         CSharpTypeName = typeMapper.MapToCSharpType(column.SqlDataType, column.IsNullable),
+                        SqlDataType = column.SqlDataType,
                         IsNullable = column.IsNullable,
                         IsPrimaryKey = column.IsPrimaryKey,
                         MaxLength = column.MaxLength,
                         Precision = column.Precision,
                         Scale = column.Scale,
+                        DateTimePrecision = column.DateTimePrecision,
                         IsRowVersion = column.SqlDataType.Equals("rowversion", StringComparison.OrdinalIgnoreCase) ||
                                        column.SqlDataType.Equals("timestamp", StringComparison.OrdinalIgnoreCase)
                     };

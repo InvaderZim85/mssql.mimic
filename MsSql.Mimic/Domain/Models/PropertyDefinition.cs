@@ -15,6 +15,11 @@ public sealed class PropertyDefinition
     /// Gets the generated C# property name used for the mapped database column.
     /// </summary>
     public required string PropertyName { get; init; }
+    
+    /// <summary>
+    /// Gets the sql type name assigned to the generated property.
+    /// </summary>
+    public required string SqlDataType { get; init; }
 
     /// <summary>
     /// Gets the C# type name assigned to the generated property.
@@ -45,6 +50,11 @@ public sealed class PropertyDefinition
     /// Gets the number of digits allowed to the right of the decimal point, or null when scale is not applicable.
     /// </summary>
     public required int? Scale { get; init; }
+
+    /// <summary>
+    /// Gets the fractional seconds precision for date and time data types, or null when not applicable.
+    /// </summary>
+    public required int? DateTimePrecision { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the property maps to a SQL Server rowversion or timestamp column.

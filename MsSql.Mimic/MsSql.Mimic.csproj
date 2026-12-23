@@ -7,11 +7,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>26.12.12.1339</Version>
-    <AssemblyVersion>26.12.12.1339</AssemblyVersion>
-    <FileVersion>26.12.12.1339</FileVersion>
-    <InformationalVersion>26.12.12.1339</InformationalVersion>
+    <Version>26.12.22.1004</Version>
+    <AssemblyVersion>26.12.22.1004</AssemblyVersion>
+    <FileVersion>26.12.22.1004</FileVersion>
+    <InformationalVersion>26.12.22.1004</InformationalVersion>
     <LangVersion>15</LangVersion>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
@@ -54,12 +55,5 @@
       <XamlRuntime>Wpf</XamlRuntime>
       <SubType>Designer</SubType>
     </Page>
-    <Page Remove="publish\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Remove="publish\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Remove="publish\**" />
   </ItemGroup>
 </Project>

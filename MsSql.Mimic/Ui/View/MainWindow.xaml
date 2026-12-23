@@ -209,7 +209,7 @@
                 <!--  Panels  -->
                 <Grid Grid.Row="1" IsEnabled="{Binding Connected}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="350" MinWidth="300" />
+                        <ColumnDefinition Width="480" MinWidth="300" />
                         <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="1.6*" MinWidth="560" />
                         <ColumnDefinition Width="16" />
@@ -237,7 +237,7 @@
                                 SelectedItem="{Binding SelectedTable}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
-                                        Width="88"
+                                        Width="75"
                                         Binding="{Binding Schema}"
                                         ElementStyle="{StaticResource Cell.Code}"
                                         Header="Schema" />
@@ -347,23 +347,29 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
+                                    <!--  <DataGridTextColumn  -->
+                                    <!--  Width="84"  -->
+                                    <!--  Binding="{Binding MaxLength, FallbackValue='/'}"  -->
+                                    <!--  ElementStyle="{StaticResource Cell.Muted}"  -->
+                                    <!--  Header="Length"  -->
+                                    <!--  IsReadOnly="True" />  -->
+                                    <!--  <DataGridTextColumn  -->
+                                    <!--  Width="104"  -->
+                                    <!--  Binding="{Binding Precision, FallbackValue='/'}"  -->
+                                    <!--  ElementStyle="{StaticResource Cell.Muted}"  -->
+                                    <!--  Header="Precision"  -->
+                                    <!--  IsReadOnly="True" />  -->
+                                    <!--  <DataGridTextColumn  -->
+                                    <!--  Width="72"  -->
+                                    <!--  Binding="{Binding Scale, FallbackValue='/'}"  -->
+                                    <!--  ElementStyle="{StaticResource Cell.Muted}"  -->
+                                    <!--  Header="Scale"  -->
+                                    <!--  IsReadOnly="True" />  -->
                                     <DataGridTextColumn
-                                        Width="84"
-                                        Binding="{Binding MaxLength, FallbackValue='/'}"
+                                        Width="60"
+                                        Binding="{Binding Size, FallbackValue='/'}"
                                         ElementStyle="{StaticResource Cell.Muted}"
-                                        Header="Length"
-                                        IsReadOnly="True" />
-                                    <DataGridTextColumn
-                                        Width="104"
-                                        Binding="{Binding Precision, FallbackValue='/'}"
-                                        ElementStyle="{StaticResource Cell.Muted}"
-                                        Header="Precision"
-                                        IsReadOnly="True" />
-                                    <DataGridTextColumn
-                                        Width="72"
-                                        Binding="{Binding Scale, FallbackValue='/'}"
-                                        ElementStyle="{StaticResource Cell.Muted}"
-                                        Header="Scale"
+                                        Header="Size"
                                         IsReadOnly="True" />
                                     <DataGridTemplateColumn
                                         Width="112"
@@ -660,6 +666,32 @@
                     theme:Assist.Accent="{StaticResource Brush.Ok}"
                     Command="{Binding CheckForUpdatesCommand}"
                     Content="Check for updates" />
+
+                <theme:HudHeader
+                    Margin="0,26,0,8"
+                    Note="JSON"
+                    Text="Settings" />
+
+                <TextBlock
+                    FontSize="12"
+                    Style="{StaticResource Text.Muted}"
+                    Text="Transfer the stored connections (without passwords) and the table and column aliases to another computer or create a backup." />
+
+                <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                    <Button
+                        theme:Assist.Accent="{StaticResource Brush.Blue}"
+                        Click="OnSettingsTransferClick"
+                        Command="{Binding ExportSettingsCommand}"
+                        Content="Export settings..."
+                        ToolTip="Exports all stored settings into a JSON file." />
+                    <Button
+                        Margin="8,0,0,0"
+                        theme:Assist.Accent="{StaticResource Brush.Amber}"
+                        Click="OnSettingsTransferClick"
+                        Command="{Binding ImportSettingsCommand}"
+                        Content="Import settings..."
+                        ToolTip="Imports settings from a JSON file (merge or replace)." />
+                </StackPanel>
 
                 <theme:HudHeader
                     Margin="0,26,0,8"

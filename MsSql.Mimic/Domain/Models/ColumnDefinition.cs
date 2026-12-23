@@ -42,4 +42,9 @@ public sealed class ColumnDefinition
     /// Gets the number of digits allowed to the right of the decimal point for numeric column types, or null when scale is not applicable.
     /// </summary>
     public required int? Scale { get; init; }
+
+    /// <summary>
+    /// Gets the fractional seconds precision for date and time data types, or null when not applicable.
+    /// </summary>
+    public required int? DateTimePrecision { get; init; }
 }

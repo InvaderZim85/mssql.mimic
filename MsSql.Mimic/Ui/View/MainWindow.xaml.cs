@@ -5,6 +5,7 @@ using MsSql.Mimic.Ui.Theme;
 using MsSql.Mimic.Ui.ViewModel;
 
 using System.IO;
+using System.Windows;
 using System.Windows.Media;
 using System.Xml;
 
@@ -39,6 +40,16 @@ public partial class MainWindow : MediaLibWindow
         // Only one flyout at a time
         ToggleButtonStats.Checked += (_, _) => ToggleButtonInfo.IsChecked = false;
         ToggleButtonInfo.Checked += (_, _) => ToggleButtonStats.IsChecked = false;
+    }
+
+    /// <summary>
+    /// Closes the "About" flyout before the export / import window is shown.
+    /// </summary>
+    /// <param name="sender">The button.</param>
+    /// <param name="e">The event arguments.</param>
+    private void OnSettingsTransferClick(object sender, RoutedEventArgs e)
+    {
+        ToggleButtonInfo.IsChecked = false;
     }
 
     /// <summary>

@@ -45,6 +45,7 @@ namespace MsSql.Mimic.Ui.ViewModel;
 /// <param name="nuGetPackageReader">The service for collecting NuGet package data like the name and version of each used package.</param>
 /// <param name="updateService">Provides the update check (GitHub releases).</param>
 /// <param name="updateDialogService">Shows the update window.</param>
+/// <param name="settingsTransferDialogService">Shows the windows to export and import the settings.</param>
 public sealed partial class MainWindowViewModel(
     ConnectionProfileService connectionProfileService,
     IConnectionDialogService connectionDialogService,
@@ -55,7 +56,8 @@ public sealed partial class MainWindowViewModel(
     GenerationStatisticsService generationStatisticsService,
     NuGetPackageReader nuGetPackageReader,
     UpdateService updateService,
-    IUpdateDialogService updateDialogService) : BaseViewModel
+    IUpdateDialogService updateDialogService,
+    ISettingsTransferDialogService settingsTransferDialogService) : BaseViewModel
 {
     /// <summary>
     /// Provides cancellation support for asynchronous operations in the main window view model.
@@ -347,6 +349,50 @@ public sealed partial class MainWindowViewModel(
         }
     }
     
+    /// <summary>
+    /// Shows the window to export all settings (connections, table and column aliases).
+    /// </summary>
+    /// <returns>The awaitable task.</returns>
+    [RelayCommand]
+    private async Task ExportSettingsAsync()
+    {
+        try
+        {
+            await settingsTransferDialogService.ShowExportAsync();
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(ex, ErrorMessageType.General);
+        }
+    }
+
+    /// <summary>
+    /// Shows the window to import settings and reloads the connections and the aliases of the selected table afterwards.
+    /// </summary>
+    /// <returns>The awaitable task.</returns>
+    [RelayCommand]
+    private async Task ImportSettingsAsync()
+    {
+        try
+        {
+            var imported = await settingsTransferDialogService.ShowImportAsync();
+            if (!imported)
+                return;
+
+            await LoadConnectionsAsync(cancellationToken: _cts.Token);
+
+            // The aliases (class name, property names) of the current table may have changed
+            if (Connected && SelectedConnection is not null && SelectedTable is not null)
+                await LoadSelectedTableAsync();
+
+            ShowInfoText("Settings imported.", InfoTextType.Success);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(ex, ErrorMessageType.General);
+        }
+    }
+
     /// <summary>
     /// Loads available connection profiles, updates the connection collection, and selects the specified, current, or first available connection.
     /// </summary>

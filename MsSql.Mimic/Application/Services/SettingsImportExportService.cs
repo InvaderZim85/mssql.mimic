@@ -79,18 +79,41 @@ public sealed class SettingsImportExportService(AliasDbContext context)
     }
 
     /// <summary>
-    /// Imports settings from a JSON export file, validating the export schema and optionally removing existing settings before applying the import.
+    /// Loads the number of locally stored connections, table aliases, and column aliases.
     /// </summary>
-    /// <param name="filePath">The path to the settings export file to import.</param>
-    /// <param name="replaceExisting">A value indicating whether existing connections and aliases should be removed before importing the settings.</param>
-    /// <param name="ct">A cancellation token that can be used to cancel the import operation.</param>
-    /// <returns>A task that represents the asynchronous import operation.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when the import file cannot be read or contains an unsupported export schema version.</exception>
-    public async Task ImportAsync(string filePath, bool replaceExisting, CancellationToken ct = default)
+    /// <param name="ct">A cancellation token that can be used to cancel the operation.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the summary of the stored settings.</returns>
+    public async Task<SettingsSummaryDto> LoadSummaryAsync(CancellationToken ct = default)
     {
-        await using var stream = File.OpenRead(filePath);
+        return new SettingsSummaryDto
+        {
+            Connections = await context.Connections.CountAsync(ct),
+            ConnectionsWithSqlLogin = await context.Connections.CountAsync(connection => !connection.UseIntegratedSecurity, ct),
+            TableAliases = await context.TableAliases.CountAsync(ct),
+            ColumnAliases = await context.ColumnAliases.CountAsync(ct)
+        };
+    }
 
-        var dto = await JsonSerializer.DeserializeAsync<SettingsExportDto>(stream, JsonOptions.Indented, ct);
+    /// <summary>
+    /// Reads and validates a settings export file without importing it.
+    /// </summary>
+    /// <param name="filePath">The path to the settings export file.</param>
+    /// <param name="ct">A cancellation token that can be used to cancel the read operation.</param>
+    /// <returns>A task that represents the asynchronous read operation. The task result contains the content of the export file.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the file cannot be read or contains an unsupported export schema version.</exception>
+    public async Task<SettingsExportDto> ReadAsync(string filePath, CancellationToken ct = default)
+    {
+        SettingsExportDto? dto;
+
+        try
+        {
+            await using var stream = File.OpenRead(filePath);
+            dto = await JsonSerializer.DeserializeAsync<SettingsExportDto>(stream, JsonOptions.Indented, ct);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException("The file is not a valid MsSql.Mimic settings export.", ex);
+        }
 
         if (dto is null)
             throw new InvalidOperationException("The import file could not be read.");
@@ -98,23 +121,74 @@ public sealed class SettingsImportExportService(AliasDbContext context)
         if (dto.SchemaVersion != 1)
             throw new InvalidOperationException($"The export version {dto.SchemaVersion} is not supported.");
 
-        if (replaceExisting)
+        return dto;
+    }
+
+    /// <summary>
+    /// Imports settings from a JSON export file.
+    /// </summary>
+    /// <param name="filePath">The path to the settings export file to import.</param>
+    /// <param name="mode">The mode which defines how the imported settings are applied to the existing settings.</param>
+    /// <param name="ct">A cancellation token that can be used to cancel the import operation.</param>
+    /// <returns>A task that represents the asynchronous import operation. The task result contains the import statistics.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the import file cannot be read or contains an unsupported export schema version.</exception>
+    public async Task<SettingsImportResultDto> ImportAsync(string filePath, SettingsImportMode mode, CancellationToken ct = default)
+    {
+        var dto = await ReadAsync(filePath, ct);
+
+        return await ImportAsync(dto, mode, ct);
+    }
+
+    /// <summary>
+    /// Imports the specified, already read settings. All changes are applied in one transaction (all or nothing).
+    /// </summary>
+    /// <param name="dto">The content of the export file.</param>
+    /// <param name="mode">The mode which defines how the imported settings are applied to the existing settings.</param>
+    /// <param name="ct">A cancellation token that can be used to cancel the import operation.</param>
+    /// <returns>A task that represents the asynchronous import operation. The task result contains the import statistics.</returns>
+    public async Task<SettingsImportResultDto> ImportAsync(SettingsExportDto dto, SettingsImportMode mode, CancellationToken ct = default)
+    {
+        var result = new SettingsImportResultDto();
+
+        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+
+        try
         {
-            context.ColumnAliases.RemoveRange(context.ColumnAliases);
-            context.TableAliases.RemoveRange(context.TableAliases);
-            context.Connections.RemoveRange(context.Connections);
+            if (mode == SettingsImportMode.Replace)
+            {
+                context.ColumnAliases.RemoveRange(context.ColumnAliases);
+                context.TableAliases.RemoveRange(context.TableAliases);
+                context.Connections.RemoveRange(context.Connections);
+
+                await context.SaveChangesAsync(ct);
+            }
+
+            await ImportConnectionsAsync(dto.Connections, result, ct);
+            await ImportTableAliasesAsync(dto.TableAliases, result, ct);
 
             await context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
+        catch
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+
+            // Discard the pending changes, otherwise they would be saved with the next "SaveChanges" of another service.
+            context.ChangeTracker.Clear();
+            throw;
+        }
+
+        return result;
     }
 
     /// <summary>
     /// Imports SQL Server connection profiles into the connection store, adding missing profiles and updating matching profiles without importing password data.
     /// </summary>
     /// <param name="connections">The exported connection profiles to import.</param>
+    /// <param name="result">The import result which receives the statistics.</param>
     /// <param name="ct">A cancellation token that can be used to cancel the import operation.</param>
     /// <returns>A task that represents the asynchronous import operation.</returns>
-    private async Task ImportConnectionsAsync(IReadOnlyCollection<ConnectionExportDto> connections, CancellationToken ct)
+    private async Task ImportConnectionsAsync(IReadOnlyCollection<ConnectionExportDto> connections, SettingsImportResultDto result, CancellationToken ct)
     {
         foreach (var exportedConnection in connections)
         {
@@ -138,12 +212,16 @@ public sealed class SettingsImportExportService(AliasDbContext context)
                     ApplicationIntent = exportedConnection.ApplicationIntent,
                     LastUsedAtUtc = DateTime.UtcNow
                 });
+
+                result.CreatedConnections++;
             }
             else
             {
                 existingConnection.TrustServerCertificate = exportedConnection.TrustServerCertificate;
                 existingConnection.Encrypt = exportedConnection.Encrypt;
                 existingConnection.ApplicationIntent = exportedConnection.ApplicationIntent;
+
+                result.UpdatedConnections++;
             }
         }
     }
@@ -152,9 +230,10 @@ public sealed class SettingsImportExportService(AliasDbContext context)
     /// Imports table alias definitions and their column aliases into the alias database, updating existing entries, adding new entries, and removing columns that are no longer present in the imported data.
     /// </summary>
     /// <param name="tableAliases">The exported table alias definitions to import.</param>
+    /// <param name="result">The import result which receives the statistics.</param>
     /// <param name="ct">A cancellation token that can be used to cancel the import operation.</param>
     /// <returns>A task that represents the asynchronous import operation.</returns>
-    private async Task ImportTableAliasesAsync(IReadOnlyCollection<TableAliasExportDto> tableAliases, CancellationToken ct)
+    private async Task ImportTableAliasesAsync(IReadOnlyCollection<TableAliasExportDto> tableAliases, SettingsImportResultDto result, CancellationToken ct)
     {
         foreach (var exportedTable in tableAliases)
         {
@@ -180,11 +259,15 @@ public sealed class SettingsImportExportService(AliasDbContext context)
                 };
 
                 context.TableAliases.Add(existingTable);
+
+                result.CreatedTableAliases++;
             }
             else
             {
                 existingTable.ClassName = exportedTable.ClassName;
                 existingTable.UseEfCoreAttributes = exportedTable.UseEfCoreAttributes;
+
+                result.UpdatedTableAliases++;
             }
 
             foreach (var exportedColumn in exportedTable.Columns)
@@ -199,10 +282,14 @@ public sealed class SettingsImportExportService(AliasDbContext context)
                         ColumnName = exportedColumn.ColumnName,
                         PropertyName = exportedColumn.PropertyName
                     });
+
+                    result.CreatedColumnAliases++;
                 }
                 else
                 {
                     existingColumn.PropertyName = exportedColumn.PropertyName;
+
+                    result.UpdatedColumnAliases++;
                 }
             }
 
@@ -216,6 +303,8 @@ public sealed class SettingsImportExportService(AliasDbContext context)
 
             foreach (var removedColumn in removedColumns)
                 existingTable.Columns.Remove(removedColumn);
+
+            result.RemovedColumnAliases += removedColumns.Count;
         }
     }
 }
